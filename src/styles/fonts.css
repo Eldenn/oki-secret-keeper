@@ -1,0 +1,13 @@
+/* The three fonts, self-hosted from Fontsource (bundled at build time, no font CDN), only in the
+   styles the page uses. Each import carries the latin and latin-ext subsets (French accents),
+   loaded on demand through unicode-range, with font-display: swap. */
+@import '@fontsource/im-fell-english/400.css';
+@import '@fontsource/im-fell-english/400-italic.css';
+@import '@fontsource/im-fell-english-sc/400.css';
+@import '@fontsource/cinzel-decorative/700.css';
+
+:root {
+  --font-text: 'IM Fell English', Georgia, serif;
+  --font-caps: 'IM Fell English SC', Georgia, serif;
+  --font-title: 'Cinzel Decorative', 'IM Fell English SC', Georgia, serif;
+}

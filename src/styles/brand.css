@@ -1,0 +1,47 @@
+/* The site's colours. A colour is never written outside src/styles/: components name a token. */
+:root {
+  --night: #05070f;
+  --night-mid: #0b1027;
+  --night-high: #1b2450;
+  --ink: #3b2a1a;
+  --soft: #5a4128;
+  --line: #6b4a2b;
+  --seal: #8b1a1a;
+  --seal-mark: #f7e2c4;
+  --gold: #e9c56a;
+  --gold-d: #8a5f14;
+
+  /* The cat's portrait. */
+  --cat-fur: #e58a35;
+  --cat-fur-dark: #d9772b;
+  --cat-stripe: #b85a18;
+  --cat-cream: #fbead0;
+  --cat-ear: #f4b9a0;
+  --cat-blush: #f08a8a;
+  --cat-iris: #8fc43f;
+  --cat-pupil: #1d150d;
+  --cat-nose: #d9697a;
+  --cat-tongue: #ef7f95;
+  --cat-shine: #ffffff;
+  --heart: #d9536a;
+  --heart-line: #7a1f33;
+}
+
+html {
+  background: var(--night);
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(
+      ellipse at 50% 0%,
+      var(--night-high) 0%,
+      var(--night-mid) 45%,
+      var(--night) 100%
+    )
+    fixed;
+  font-family: var(--font-text);
+  color: var(--ink);
+  overflow-x: hidden;
+}
