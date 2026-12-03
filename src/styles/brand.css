@@ -11,18 +11,6 @@
   --gold: #e9c56a;
   --gold-d: #8a5f14;
 
-  /* The cat's portrait. */
-  --cat-fur: #e58a35;
-  --cat-fur-dark: #d9772b;
-  --cat-stripe: #b85a18;
-  --cat-cream: #fbead0;
-  --cat-ear: #f4b9a0;
-  --cat-blush: #f08a8a;
-  --cat-iris: #8fc43f;
-  --cat-pupil: #1d150d;
-  --cat-nose: #d9697a;
-  --cat-tongue: #ef7f95;
-  --cat-shine: #ffffff;
   --heart: #d9536a;
   --heart-line: #7a1f33;
 }
@@ -33,7 +21,7 @@ html {
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: radial-gradient(
       ellipse at 50% 0%,
       var(--night-high) 0%,

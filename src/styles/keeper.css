@@ -60,7 +60,9 @@
   );
   filter: drop-shadow(0 0 7px #ffb347);
   transform-origin: 50% 100%;
-  animation: flick 0.22s ease-in-out infinite alternate;
+  animation:
+    light 0.5s var(--lit, 0s) both,
+    flick 0.22s ease-in-out infinite alternate;
 }
 .candle::after {
   content: '';
@@ -72,6 +74,12 @@
   margin-left: -55px;
   background: radial-gradient(circle, rgba(255, 190, 90, 0.3), rgba(255, 190, 90, 0) 62%);
   pointer-events: none;
+  animation: light 0.9s var(--lit, 0s) both;
+}
+@keyframes light {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes bob {
   0%,
@@ -93,35 +101,41 @@
 .c1 {
   left: 6%;
   top: 58px;
+  --lit: 0.5s;
 }
 .c2 {
   left: 21%;
   top: 30px;
   height: 32px;
   animation-delay: -2s;
+  --lit: 0.2s;
 }
 .c3 {
   left: 36%;
   top: 66px;
   height: 26px;
   animation-delay: -4s;
+  --lit: 0.8s;
 }
 .c4 {
   left: 62%;
   top: 60px;
   height: 28px;
   animation-delay: -1s;
+  --lit: 0.35s;
 }
 .c5 {
   left: 77%;
   top: 26px;
   height: 34px;
   animation-delay: -3s;
+  --lit: 0.65s;
 }
 .c6 {
   left: 91%;
   top: 62px;
   animation-delay: -5s;
+  --lit: 0.95s;
 }
 h1 {
   position: absolute;
@@ -189,6 +203,22 @@ h1 {
   box-shadow:
     inset 0 0 70px rgba(120, 80, 20, 0.38),
     0 0 70px rgba(255, 180, 80, 0.16);
+  /* It unrolls when the page opens: the only row grows from nothing. */
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: unroll 1.3s cubic-bezier(0.3, 0.7, 0.2, 1) 0.3s both;
+  transition: box-shadow 1.2s;
+}
+@keyframes unroll {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+/* The secret is out: the parchment glows. */
+.scroll:has(.reveal) {
+  box-shadow:
+    inset 0 0 70px rgba(120, 80, 20, 0.38),
+    0 0 90px rgba(255, 190, 90, 0.5);
 }
 .scroll::before {
   content: '';
@@ -228,15 +258,28 @@ h1 {
   align-items: center;
   gap: 18px;
   padding: 14px 10px 10px;
+  /* Clipped while the parchment unrolls, then free: hearts and sparks fly out of it. */
+  min-height: 0;
+  animation: unroll-clip 1.6s both;
+}
+/* Nothing is squeezed while it unrolls. */
+.inner > * {
+  flex-shrink: 0;
+}
+@keyframes unroll-clip {
+  from,
+  99% {
+    overflow: hidden;
+  }
 }
 
 /* portrait du chat */
 .portrait {
   display: block;
-  width: 168px;
-  height: 168px;
+  width: 184px;
+  height: 184px;
   border-radius: 50%;
-  padding: 10px;
+  padding: 12px;
   background: conic-gradient(
     from 30deg,
     #f6dc8a,
@@ -255,7 +298,9 @@ h1 {
   flex: none;
 }
 .portrait-in {
-  display: block;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   height: 100%;
   border-radius: 50%;
   overflow: hidden;
@@ -263,11 +308,6 @@ h1 {
   box-shadow:
     inset 0 0 0 2px #5c3d0c,
     inset 0 0 22px rgba(0, 0, 0, 0.6);
-}
-.portrait svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 .portrait-button {
   position: relative;
@@ -283,171 +323,84 @@ h1 {
 .portrait-button:hover {
   box-shadow: none;
 }
-.cat * {
-  transform-box: fill-box;
+/* The cat is one sprite sheet (src/assets/oki.png): a row per animation, 72px frames shown at 2x.
+   --row picks the animation and --last its last frame; cat-play steps from frame 0 to --last. */
+.cat {
+  --frame: 144px;
+  display: block;
+  width: var(--frame);
+  height: var(--frame);
+  background: url('../assets/oki.png') 0 calc(var(--row, 0) * -1 * var(--frame)) /
+    calc(13 * var(--frame)) auto no-repeat;
+  image-rendering: pixelated;
+  animation: cat-blink 5s step-end infinite;
 }
-.eye {
-  transform-origin: center;
-  animation: blink 5s infinite;
-}
-@keyframes blink {
-  0%,
-  94%,
-  100% {
-    transform: scaleY(1);
-  }
-  97% {
-    transform: scaleY(0.08);
-  }
-}
-.pupil {
-  transform: translate(var(--look-x, 0px), var(--look-y, 0px));
-  transition: transform 0.15s ease-out;
-}
-.tail {
-  transform-origin: 20% 90%;
-  animation: sway 3.5s ease-in-out infinite;
-}
-@keyframes sway {
+@keyframes cat-blink {
   0%,
   100% {
-    transform: rotate(0);
+    background-position-x: 0;
   }
-  50% {
-    transform: rotate(9deg);
+  92% {
+    background-position-x: calc(-1 * var(--frame));
   }
-}
-.head {
-  transform-origin: 50% 100%;
-}
-.ear-l {
-  transform-origin: 80% 100%;
-}
-.ear-r {
-  transform-origin: 20% 100%;
-}
-.wink-l,
-.wink-r {
-  transform-origin: center;
-}
-.lids {
-  transition: transform 0.3s;
-}
-.shut,
-.tongue {
-  opacity: 0;
-}
-.tongue {
-  transform: translateY(-4px);
-}
-.paw {
-  transform: translateY(48px);
-  transform-origin: 50% 100%;
-}
-.cat.wink .wink-r {
-  animation: wink 0.7s;
-}
-@keyframes wink {
-  0%,
-  100% {
-    transform: scaleY(1);
+  94% {
+    background-position-x: calc(-2 * var(--frame));
   }
-  30%,
-  70% {
-    transform: scaleY(0.06);
+  96% {
+    background-position-x: calc(-3 * var(--frame));
   }
 }
-.cat.ears .ear-l {
-  animation: twl 0.45s 2;
-}
-.cat.ears .ear-r {
-  animation: twr 0.45s 2 0.1s;
-}
-@keyframes twl {
-  50% {
-    transform: rotate(-16deg);
+@keyframes cat-play {
+  to {
+    background-position-x: calc(var(--last) * -1 * var(--frame));
   }
 }
-@keyframes twr {
-  50% {
-    transform: rotate(16deg);
-  }
+.cat.talk {
+  --row: 9;
+  --last: 8;
+  animation: cat-play 0.9s steps(8) infinite;
 }
-.cat.tilt .head {
-  animation: tilt 1.8s ease-in-out;
+/* A mood stays on its last frame. */
+.cat.smug {
+  --row: 7;
+  --last: 8;
+  animation: cat-play 0.7s steps(8) forwards;
 }
-@keyframes tilt {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  25%,
-  75% {
-    transform: rotate(-10deg);
-  }
+.cat.happy {
+  --row: 8;
+  --last: 8;
+  animation: cat-play 0.9s steps(8) forwards;
 }
-.cat.blep .tongue {
-  animation: blep 2s;
+/* The durations match IDLE_ACTIONS and pet() in keeper.tsx. */
+.cat.wink {
+  --row: 1;
+  --last: 6;
+  animation: cat-play 0.8s steps(6);
 }
-@keyframes blep {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  15%,
-  85% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.cat.ears {
+  --row: 2;
+  --last: 8;
+  animation: cat-play 1.1s steps(8);
 }
-.cat.wave .paw {
-  animation: wave 2s ease-in-out;
+.cat.tilt {
+  --row: 3;
+  --last: 6;
+  animation: cat-play 1.4s steps(6);
 }
-@keyframes wave {
-  0%,
-  100% {
-    transform: translateY(48px);
-  }
-  18%,
-  82% {
-    transform: translateY(0) rotate(0);
-  }
-  34%,
-  66% {
-    transform: translateY(0) rotate(-16deg);
-  }
-  50% {
-    transform: translateY(0) rotate(12deg);
-  }
+.cat.blep {
+  --row: 4;
+  --last: 8;
+  animation: cat-play 1.4s steps(8);
 }
-.cat.boop .head {
-  animation: boop 0.5s;
+.cat.wave {
+  --row: 5;
+  --last: 12;
+  animation: cat-play 1.8s steps(12);
 }
-@keyframes boop {
-  40% {
-    transform: scale(1.06, 0.92);
-  }
-  70% {
-    transform: scale(0.97, 1.04);
-  }
-}
-.cat.smug .lids {
-  transform: translateY(4px);
-}
-.cat.happy .open {
-  opacity: 0;
-}
-.cat.happy .shut {
-  opacity: 1;
-}
-.cat.happy .head {
-  animation: purr 0.5s ease-in-out infinite;
-}
-@keyframes purr {
-  50% {
-    transform: translateY(-3px) rotate(2deg);
-  }
+.cat.boop {
+  --row: 6;
+  --last: 8;
+  animation: cat-play 0.9s steps(8);
 }
 .heart {
   position: absolute;
@@ -496,6 +449,15 @@ h1 {
   font-size: 20px;
   line-height: 30px;
   white-space: pre-line;
+  /* Every child shares the one cell: the hidden .sizer texts give the bubble its final height, so
+     nothing below it moves while the cat talks. */
+  display: grid;
+}
+.bubble > * {
+  grid-area: 1 / 1;
+}
+.sizer {
+  visibility: hidden;
 }
 .bubble::before {
   content: '';
@@ -513,8 +475,8 @@ h1 {
 .bubble.riddle {
   font-style: italic;
   text-align: center;
-  font-size: 19px;
-  padding: 16px 10px;
+  font-size: 17px;
+  padding: 16px 6px;
 }
 button {
   font: inherit;
@@ -538,10 +500,18 @@ button:hover {
     inset 0 0 0 2px #2a0707,
     0 0 16px rgba(255, 190, 90, 0.75);
 }
-button:focus-visible,
-input:focus-visible {
+button:active {
+  transform: translateY(1px);
+}
+button:focus-visible {
   outline: 3px solid var(--seal);
   outline-offset: 3px;
+}
+/* The answer is written on a line: focus thickens it and turns it to sealing-wax red. */
+input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--seal);
+  box-shadow: 0 2px 0 var(--seal);
 }
 .answer {
   width: 100%;
@@ -606,6 +576,13 @@ input.no {
   width: 52px;
   height: 52px;
   margin-left: -26px;
+  animation: stamp 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 1s both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.6) rotate(-30deg);
+  }
 }
 .reveal .k {
   font-family: var(--font-caps);
@@ -655,13 +632,20 @@ input.no {
   flex: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .eye,
-  .tail,
   .candle,
   .candle::before,
+  .candle::after,
   .star,
-  .cat * {
+  .scroll,
+  .inner,
+  .reveal,
+  .reveal .wax,
+  .cat {
     animation: none !important;
+  }
+  .cat.smug,
+  .cat.happy {
+    background-position-x: calc(var(--last) * -1 * var(--frame));
   }
 }
 
