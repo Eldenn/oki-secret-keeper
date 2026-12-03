@@ -14,9 +14,9 @@ type Particle = { id: number; style: React.CSSProperties }
 const IDLE_ACTIONS: readonly [CatAction, number][] = [
   ['wink', 800],
   ['ears', 1100],
-  ['tilt', 1900],
-  ['blep', 2100],
-  ['wave', 2100],
+  ['tilt', 1400],
+  ['blep', 1400],
+  ['wave', 1800],
 ]
 const SPARKS = 34
 const riddle: Speech = { text: content.riddle, riddle: true }
@@ -118,7 +118,7 @@ export function Keeper() {
   const pet = () => {
     pets.current += 1
     addHearts(1)
-    play('boop', 520)
+    play('boop', 900)
     if (pets.current % 5 !== 0 || phase !== 'intro') return
     const meow = content.pets[(pets.current / 5 - 1) % content.pets.length]
     const back = content.intro[step]
@@ -200,7 +200,11 @@ export function Keeper() {
             >
               <span className="portrait">
                 <span className="portrait-in">
-                  <Cat action={action} mood={mood} />
+                  <Cat
+                    action={action}
+                    mood={mood}
+                    talking={typing && shown.length < speech.text.length}
+                  />
                 </span>
               </span>
               {hearts.map((heart) => (
@@ -209,8 +213,19 @@ export function Keeper() {
             </button>
             <div className="plaque">{content.keeper.name}</div>
 
-            <div className={speech.riddle ? 'bubble riddle' : 'bubble'} aria-live="polite">
-              {shown}
+            <div className={speech.riddle ? 'bubble riddle' : 'bubble'}>
+              {/* Hidden copies size the bubble: every line of the introduction, so the button
+                  below stays put from one line to the next. */}
+              {(phase === 'intro' ? content.intro : [speech.text]).map((line) => (
+                <span key={line} className="sizer" aria-hidden="true">
+                  {line}
+                </span>
+              ))}
+              <span aria-hidden="true">{shown}</span>
+              {/* Read aloud whole, not letter by letter. */}
+              <span className="sr-only" aria-live="polite">
+                {speech.text}
+              </span>
             </div>
 
             {phase === 'intro' && (

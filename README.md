@@ -34,7 +34,19 @@ Without mise: `pnpm install`, `pnpm dev`, `pnpm format:check`, `pnpm typecheck`,
 
 ## Deployment (Coolify)
 
-Build pack "Dockerfile", Dockerfile location `/infra/Dockerfile`, port `3000`, domain `hibou.drcode.fr`. The healthcheck is in the image. Set `KEEPER_PASSWORD` and `KEEPER_PLACE` to change the secret without a new commit.
+The image builds itself from the repository: nothing to install on the server.
+
+1. **DNS**: point `hibou.drcode.fr` (an `A` record) at the Coolify server.
+2. **Push** the branch to deploy to GitHub (`main`).
+3. **New resource** in a Coolify project: pick the GitHub repository `Eldenn/oki-secret-keeper` (through the GitHub App if the repository is private), branch `main`.
+4. **Build**: build pack `Dockerfile`, base directory `/`, Dockerfile location `/infra/Dockerfile`.
+5. **Network**: ports exposes `3000`; domain `https://hibou.drcode.fr` (Coolify gets the certificate).
+6. **Secret** (optional), under "Environment Variables": `KEEPER_PASSWORD` and `KEEPER_PLACE` replace the values of `src/content/secret.ts` without a new commit. They are read at run time: no "build variable" needed.
+7. **Deploy**. The healthcheck is in the image: the deployment turns green once `/robots.txt` answers.
+
+To check it: open `https://hibou.drcode.fr`, give a wrong answer, then the right one. To redeploy on every push, leave "Auto Deploy" on.
+
+To try the same image locally first: `mise run infra:up`, then http://localhost:3000.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request: format check, type check, build, end-to-end tests, and a Docker image build that is not pushed.
 
